@@ -19,10 +19,11 @@ export function FloatingExportIcs({ role, assignments }: FloatingExportIcsProps)
     <button
       type="button"
       onClick={handleExport}
-      className="fixed bottom-28 right-4 z-30 rounded-full border border-border bg-white/95 px-4 py-2.5 text-sm font-medium text-sage-dark shadow-lg backdrop-blur-md transition hover:border-sage/40 hover:bg-sage/10 active:scale-[0.98]"
+      className="fixed bottom-[calc(6.5rem+env(safe-area-inset-bottom,0px))] right-[max(1rem,env(safe-area-inset-right))] z-30 rounded-full border border-border bg-white/95 px-3 py-2.5 text-sm font-medium text-sage-dark shadow-lg backdrop-blur-md transition hover:border-sage/40 hover:bg-sage/10 active:scale-[0.98] sm:px-4"
       aria-label={`Export ${label} rota as ICS`}
     >
-      Export ICS
+      <span className="sm:hidden">ICS</span>
+      <span className="hidden sm:inline">Export ICS</span>
     </button>
   )
 }

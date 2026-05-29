@@ -36,13 +36,19 @@ export function AssignButton({ role, onAssign }: AssignButtonProps) {
   const containerRef = useRef<HTMLDivElement>(null)
 
   const label = ROLE_LABELS[role]
+  const assignHint =
+    role === 'MSoc'
+      ? 'Picks one date per month with the most people available'
+      : role === 'WSoc'
+        ? 'Assigns across all days in selected months'
+        : null
   const selectedCount = futureMonths.filter((m) =>
     selectedMonths.has(monthId(m))
   ).length
 
   useEffect(() => {
     if (!menuOpen) return
-    function handleClickOutside(e: MouseEvent) {
+    function handleClickOutside(e: MouseEvent | TouchEvent) {
       if (
         containerRef.current &&
         !containerRef.current.contains(e.target as Node)
@@ -51,7 +57,11 @@ export function AssignButton({ role, onAssign }: AssignButtonProps) {
       }
     }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
+    document.addEventListener('touchstart', handleClickOutside)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('touchstart', handleClickOutside)
+    }
   }, [menuOpen])
 
   function toggleMonth(id: string) {
@@ -123,19 +133,26 @@ export function AssignButton({ role, onAssign }: AssignButtonProps) {
           type="button"
           onClick={handleAssign}
           disabled={selectedCount === 0}
-          className="flex-1 bg-terracotta py-3 font-medium text-white transition hover:bg-terracotta/90 active:scale-[0.99] disabled:opacity-50"
+          className="flex-1 touch-manipulation bg-terracotta py-3.5 font-medium text-white transition active:scale-[0.99] disabled:opacity-50 sm:py-3 sm:hover:bg-terracotta/90"
         >
-          Assign {label}
-          {selectedCount < futureMonths.length && (
-            <span className="ml-1 text-sm font-normal opacity-90">
-              ({selectedCount} mo)
+          <span className="block">
+            Assign {label}
+            {selectedCount < futureMonths.length && (
+              <span className="ml-1 text-sm font-normal opacity-90">
+                ({selectedCount} mo)
+              </span>
+            )}
+          </span>
+          {assignHint && (
+            <span className="mt-0.5 block text-[10px] font-normal leading-tight opacity-90">
+              {assignHint}
             </span>
           )}
         </button>
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
-          className="flex items-center justify-center border-l border-white/25 bg-terracotta px-3.5 text-white transition hover:bg-terracotta/90"
+          className="flex min-w-[3rem] touch-manipulation items-center justify-center border-l border-white/25 bg-terracotta px-3.5 text-white transition active:bg-terracotta/80 sm:hover:bg-terracotta/90"
           aria-expanded={menuOpen}
           aria-label="Choose months to assign"
         >

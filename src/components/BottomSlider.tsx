@@ -1,23 +1,22 @@
-import type { AppPage } from '../types'
+import type { NavPage } from '../types'
 
-const PAGES: { id: AppPage; label: string }[] = [
-  { id: 'calendar', label: 'Calendar' },
+const PAGES: { id: NavPage; label: string }[] = [
   { id: 'availability', label: 'Availability' },
   { id: 'scheduling', label: 'Scheduling' },
 ]
 
 interface BottomSliderProps {
-  activePage: AppPage
-  onPageChange: (page: AppPage) => void
+  activePage: NavPage
+  onPageChange: (page: NavPage) => void
 }
 
 export function BottomSlider({ activePage, onPageChange }: BottomSliderProps) {
   const index = PAGES.findIndex((p) => p.id === activePage)
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-white/95 px-4 py-3 backdrop-blur-md safe-area-pb">
+    <div className="safe-area-pb safe-area-px fixed bottom-0 left-0 right-0 z-40 border-t border-border bg-white/95 py-2 backdrop-blur-md sm:py-3">
       <div className="mx-auto max-w-md">
-        <div className="relative mb-3 h-1.5 rounded-full bg-warm">
+        <div className="relative mb-2 h-1.5 rounded-full bg-warm sm:mb-3">
           <div
             className="absolute top-0 h-full rounded-full bg-sage transition-all duration-300 ease-out"
             style={{
@@ -32,10 +31,10 @@ export function BottomSlider({ activePage, onPageChange }: BottomSliderProps) {
               key={page.id}
               type="button"
               onClick={() => onPageChange(page.id)}
-              className={`flex-1 rounded-xl py-2.5 text-sm font-medium transition ${
+              className={`min-h-[2.75rem] flex-1 touch-manipulation rounded-xl py-2.5 text-sm font-medium transition sm:min-h-0 sm:py-2.5 ${
                 activePage === page.id
                   ? 'bg-sage text-white'
-                  : 'text-muted hover:bg-warm'
+                  : 'text-muted hover:bg-warm active:bg-warm'
               }`}
             >
               {page.label}

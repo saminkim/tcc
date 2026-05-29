@@ -20,9 +20,18 @@
   body {
     @apply m-0 min-h-dvh bg-cream text-ink antialiased;
     font-family: var(--font-sans);
+    overscroll-behavior: none;
   }
   #root {
     @apply min-h-dvh;
+  }
+  /* Prevent iOS zoom when focusing form controls */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 16px;
+    }
   }
 }
 
@@ -30,5 +39,61 @@
   .scrollbar-thin {
     scrollbar-width: thin;
     scrollbar-color: var(--color-sage) transparent;
+  }
+  .safe-area-pt {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
+  }
+  .safe-area-pb {
+    padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  }
+  .safe-area-px {
+    padding-left: max(1rem, env(safe-area-inset-left));
+    padding-right: max(1rem, env(safe-area-inset-right));
+  }
+  .nav-top-offset {
+    padding-top: calc(3.25rem + env(safe-area-inset-top, 0px));
+  }
+  .header-offset {
+    padding-top: calc(3.25rem + env(safe-area-inset-top, 0px));
+  }
+  .header-tab-offset {
+    padding-top: calc(3.75rem + env(safe-area-inset-top, 0px));
+  }
+  @media (min-width: 640px) {
+    .header-tab-offset {
+      padding-top: calc(3.5rem + env(safe-area-inset-top, 0px));
+    }
+  }
+  /* Reserve space for right-side calendar / person FABs */
+  .fab-gutter {
+    padding-right: max(4.25rem, calc(1rem + env(safe-area-inset-right)));
+  }
+  @media (min-width: 640px) {
+    .fab-gutter {
+      padding-right: max(4.75rem, calc(1rem + env(safe-area-inset-right)));
+    }
+  }
+  .nav-bottom-offset {
+    padding-bottom: calc(5.75rem + env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 640px) {
+    .nav-bottom-offset {
+      padding-bottom: calc(6.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  .nav-bottom-offset-lg {
+    padding-bottom: calc(10.5rem + env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 640px) {
+    .nav-bottom-offset-lg {
+      padding-bottom: calc(11rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+  .touch-pan-x {
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+  }
+  .touch-manipulation {
+    touch-action: manipulation;
   }
 }

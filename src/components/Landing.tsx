@@ -21,9 +21,9 @@ export function Landing({ onAuthenticated }: LandingProps) {
   }
 
   return (
-    <div className="flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-warm to-cream px-6">
+    <div className="safe-area-px flex min-h-dvh flex-col items-center justify-center bg-gradient-to-b from-warm to-cream px-6 py-8">
       <div className="w-full max-w-md text-center">
-        <p className="font-serif text-4xl font-medium tracking-tight text-sage-dark md:text-5xl">
+        <p className="font-serif text-3xl font-medium tracking-tight text-sage-dark sm:text-4xl md:text-5xl">
           Sunday Schedule
         </p>
         <p className="mt-2 text-muted">
@@ -32,7 +32,7 @@ export function Landing({ onAuthenticated }: LandingProps) {
 
         <form
           onSubmit={handleSubmit}
-          className="mt-10 rounded-2xl border border-border bg-white/80 p-8 shadow-lg backdrop-blur-sm"
+          className="mt-10 rounded-2xl border border-border bg-white/80 p-6 shadow-lg backdrop-blur-sm sm:p-8"
         >
           <label htmlFor="password" className="sr-only">
             Password

@@ -1,7 +1,8 @@
 import { format } from 'date-fns'
 import type { Assignments, Role } from '../types'
-import { ROLE_LABELS, ROLES } from '../types'
+import { isMealsRole, ROLE_LABELS, ROLES } from '../types'
 import { parseDateKey } from './calendar'
+import { getMealsSlots } from './meals'
 
 function escapeIcs(text: string): string {
   return text.replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n')
@@ -11,9 +12,35 @@ function formatIcsDate(d: Date): string {
   return format(d, "yyyyMMdd'T'100000")
 }
 
+function appendEvent(
+  lines: string[],
+  key: string,
+  role: Role,
+  person: string,
+  slot?: number
+): void {
+  const label = ROLE_LABELS[role]
+  const start = parseDateKey(key)
+  const uid =
+    slot != null
+      ? `${key}-${role}-${slot}@tcc-schedule`
+      : `${key}-${role}@tcc-schedule`
+  const slotLabel = slot != null ? ` (${slot + 1})` : ''
+  lines.push(
+    'BEGIN:VEVENT',
+    `UID:${uid}`,
+    `DTSTAMP:${format(new Date(), "yyyyMMdd'T'HHmmss'Z'")}`,
+    `DTSTART:${formatIcsDate(start)}`,
+    `DTEND:${formatIcsDate(start)}`,
+    `SUMMARY:${escapeIcs(`${label}: ${person}${slotLabel}`)}`,
+    `DESCRIPTION:${escapeIcs(`Sunday ${label}${slotLabel} — ${person}`)}`,
+    'END:VEVENT'
+  )
+}
+
 export function exportRoleToIcs(
   role: Role,
-  roleMap: Record<string, string>
+  roleMap: Assignments[Role]
 ): string {
   const label = ROLE_LABELS[role]
   const lines = [
@@ -25,20 +52,17 @@ export function exportRoleToIcs(
     `X-WR-CALNAME:TCC ${label} Rota`,
   ]
 
-  for (const [key, person] of Object.entries(roleMap)) {
-    if (!person) continue
-    const start = parseDateKey(key)
-    const uid = `${key}-${role}@tcc-schedule`
-    lines.push(
-      'BEGIN:VEVENT',
-      `UID:${uid}`,
-      `DTSTAMP:${format(new Date(), "yyyyMMdd'T'HHmmss'Z'")}`,
-      `DTSTART:${formatIcsDate(start)}`,
-      `DTEND:${formatIcsDate(start)}`,
-      `SUMMARY:${escapeIcs(`${label}: ${person}`)}`,
-      `DESCRIPTION:${escapeIcs(`Sunday ${label} — ${person}`)}`,
-      'END:VEVENT'
-    )
+  if (isMealsRole(role)) {
+    const mealsMap = roleMap as Record<string, string[]>
+    for (const key of Object.keys(mealsMap)) {
+      getMealsSlots(mealsMap, key).forEach((person, slot) => {
+        if (person) appendEvent(lines, key, role, person, slot)
+      })
+    }
+  } else {
+    for (const [key, person] of Object.entries(roleMap as Record<string, string>)) {
+      if (person) appendEvent(lines, key, role, person)
+    }
   }
 
   lines.push('END:VCALENDAR')
@@ -57,20 +81,17 @@ export function exportAssignmentsToIcs(assignments: Assignments): string {
 
   for (const role of ROLES) {
     const roleMap = assignments[role] ?? {}
-    for (const [key, person] of Object.entries(roleMap)) {
-      if (!person) continue
-      const start = parseDateKey(key)
-      const uid = `${key}-${role}@tcc-schedule`
-      lines.push(
-        'BEGIN:VEVENT',
-        `UID:${uid}`,
-        `DTSTAMP:${format(new Date(), "yyyyMMdd'T'HHmmss'Z'")}`,
-        `DTSTART:${formatIcsDate(start)}`,
-        `DTEND:${formatIcsDate(start)}`,
-        `SUMMARY:${escapeIcs(`${ROLE_LABELS[role]}: ${person}`)}`,
-        `DESCRIPTION:${escapeIcs(`Sunday ${ROLE_LABELS[role]} — ${person}`)}`,
-        'END:VEVENT'
-      )
+    if (isMealsRole(role)) {
+      const mealsMap = roleMap as Record<string, string[]>
+      for (const key of Object.keys(mealsMap)) {
+        getMealsSlots(mealsMap, key).forEach((person, slot) => {
+          if (person) appendEvent(lines, key, role, person, slot)
+        })
+      }
+    } else {
+      for (const [key, person] of Object.entries(roleMap as Record<string, string>)) {
+        if (person) appendEvent(lines, key, role, person)
+      }
     }
   }
 
@@ -89,9 +110,14 @@ export function downloadIcs(content: string, filename = 'tcc-sunday-schedule.ics
 }
 
 export function parseIcsFile(text: string): Partial<Assignments> {
-  const result: Partial<Assignments> = {}
-  for (const role of ROLES) {
-    result[role] = {}
+  const result: Partial<Assignments> = {
+    Preaching: {},
+    Leading: {},
+    Music: {},
+    Kids: {},
+    Meals: {},
+    MSoc: {},
+    WSoc: {},
   }
 
   const events = text.split('BEGIN:VEVENT')
@@ -108,13 +134,24 @@ export function parseIcsFile(text: string): Partial<Assignments> {
     for (const role of ROLES) {
       const rolePrefix = `${ROLE_LABELS[role]}:`
       if (summary.startsWith(rolePrefix)) {
-        const person = summary.slice(rolePrefix.length).trim()
-        if (result[role]) result[role][key] = person
+        const rest = summary.slice(rolePrefix.length).trim()
+        const slotMatch = rest.match(/^(.+?) \((\d+)\)$/)
+        const person = slotMatch ? slotMatch[1] : rest
+        const slot = slotMatch ? Number(slotMatch[2]) - 1 : 0
+        if (isMealsRole(role) && result.Meals) {
+          const slots = getMealsSlots(result.Meals, key)
+          slots[slot] = person
+          result.Meals[key] = slots
+        } else if (result[role]) {
+          ;(result[role] as Record<string, string>)[key] = person
+        }
         break
       }
       if (summary.startsWith(`${role}:`)) {
         const person = summary.slice(role.length + 1).trim()
-        if (result[role]) result[role][key] = person
+        if (!isMealsRole(role) && result[role]) {
+          ;(result[role] as Record<string, string>)[key] = person
+        }
         break
       }
     }

@@ -2,22 +2,22 @@ import type { AppState, Assignments, PersonRoles, Role } from '../types'
 import { PEOPLE, ROLES } from '../types'
 
 export const DEFAULT_CAPABILITIES: Record<string, Role[]> = {
-  'Sam Foulds': ['Preaching', 'Leading', 'Music'],
-  'Su-Ann Foulds': ['Music', 'Kids', 'Meals'],
-  'Sam Kim': ['Leading', 'Kids'],
-  'Julia Kim': ['Kids', 'Meals'],
-  'Jonjoe Edwards': ['Preaching', 'Leading', 'Kids'],
-  'Rachel Edwards': ['Kids', 'Meals'],
-  'Lydia Howard': ['Leading', 'Music', 'Meals'],
-  'Dave Fraser': ['Preaching', 'Leading', 'Kids'],
-  'Megan Fraser': ['Kids', 'Meals'],
-  'Chris Murray': ['Preaching', 'Leading', 'Music', 'Kids'],
-  'Emma Murray': ['Meals'],
-  'Naomi Lander': ['Music', 'Kids', 'Meals'],
-  'George Lander': ['Meals'],
-  Fatima: ['Kids', 'Meals'],
-  Ali: ['Meals'],
-  'Alexi Andriopoulos': ['Preaching', 'Leading'],
+  'Sam Foulds': ['Preaching', 'Leading', 'Music', 'MSoc'],
+  'Su-Ann Foulds': ['WSoc', 'Music', 'Kids', 'Meals'],
+  'Sam Kim': ['Leading', 'Kids', 'MSoc'],
+  'Julia Kim': ['Kids', 'Meals', 'WSoc'],
+  'Jonjoe Edwards': ['Preaching', 'MSoc', 'Leading', 'Kids'],
+  'Rachel Edwards': ['Kids', 'WSoc', 'Meals'],
+  'Lydia Howard': ['Leading', 'WSoc', 'Music', 'Meals'],
+  'Dave Fraser': ['Preaching', 'MSoc', 'Leading', 'Kids'],
+  'Megan Fraser': ['WSoc', 'Kids', 'Meals'],
+  'Chris Murray': ['Preaching', 'Leading', 'Music', 'Kids', 'MSoc'],
+  'Emma Murray': ['Meals', 'WSoc'],
+  'Naomi Lander': ['Music', 'Kids', 'Meals', 'WSoc'],
+  'George Lander': ['Meals', 'MSoc'],
+  Fatima: ['Kids', 'WSoc', 'Meals'],
+  Ali: ['Meals', 'MSoc'],
+  'Alexi Andriopoulos': ['Preaching', 'Leading', 'MSoc'],
 }
 
 function emptyPersonRoles(): PersonRoles {
@@ -37,7 +37,15 @@ export function defaultPersonRoles(): Record<string, PersonRoles> {
 }
 
 export function defaultAssignments(): Assignments {
-  return Object.fromEntries(ROLES.map((r) => [r, {}])) as Assignments
+  return {
+    Preaching: {},
+    Leading: {},
+    Music: {},
+    Kids: {},
+    Meals: {},
+    MSoc: {},
+    WSoc: {},
+  }
 }
 
 export function freshAppState(): AppState {
@@ -45,5 +53,7 @@ export function freshAppState(): AppState {
     personRoles: defaultPersonRoles(),
     availability: {},
     assignments: defaultAssignments(),
+    assignmentHistory: [],
+    customEvents: [],
   }
 }

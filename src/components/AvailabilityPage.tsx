@@ -1,27 +1,33 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo } from 'react'
 import type { AppState, PersonRoles, Role } from '../types'
-import { PEOPLE, ROLE_LABELS, ROLES } from '../types'
+import { ROLE_LABELS } from '../types'
+import { isFullCalendarRole } from '../utils/calendar'
 import { getFutureMonths, monthId } from '../utils/calendar'
-import { MiniCalendar } from './MiniCalendar'
+import { FloatingSideTools } from './FloatingSideTools'
 import { MonthCalendar } from './MonthCalendar'
 
 interface AvailabilityPageProps {
   state: AppState
+  activeRole: Role
+  selectedPerson: string
+  onPersonChange: (person: string) => void
+  personRoles: Record<string, PersonRoles>
   setPersonRole: (person: string, role: Role, enabled: boolean) => void
   setAvailability: (person: string, key: string, available: boolean) => void
 }
 
 export function AvailabilityPage({
   state,
+  activeRole,
+  selectedPerson,
+  onPersonChange,
+  personRoles,
   setPersonRole,
   setAvailability,
 }: AvailabilityPageProps) {
-  const [selectedPerson, setSelectedPerson] = useState<string>(PEOPLE[0])
-  const didScrollRef = useRef(false)
   const months = useMemo(() => getFutureMonths(new Date()), [])
-
   const personAvailability = state.availability[selectedPerson] ?? {}
-  const roles = state.personRoles[selectedPerson] ?? ({} as PersonRoles)
+  const fullCalendar = isFullCalendarRole(activeRole)
 
   function toggleDay(key: string) {
     const currentlyAvailable = personAvailability[key] === true
@@ -29,91 +35,49 @@ export function AvailabilityPage({
   }
 
   function navigateToMonth(month: Date) {
-    document.getElementById(monthId(month))?.scrollIntoView({
+    document.getElementById(`${monthId(month)}-${activeRole}`)?.scrollIntoView({
       behavior: 'smooth',
       block: 'start',
     })
   }
 
   useEffect(() => {
-    if (didScrollRef.current) return
-    didScrollRef.current = true
-    document.getElementById(monthId(new Date()))?.scrollIntoView({
-      behavior: 'auto',
-      block: 'start',
-    })
-  }, [])
+    document
+      .getElementById(`${monthId(new Date())}-${activeRole}`)
+      ?.scrollIntoView({ behavior: 'auto', block: 'start' })
+  }, [activeRole])
 
   return (
-    <div className="relative h-dvh overflow-y-auto pb-28 pt-4 scrollbar-thin">
-      <div className="px-4">
-        <label htmlFor="person-select" className="mb-1.5 block text-xs font-medium text-muted">
-          Who are you?
-        </label>
-        <select
-          id="person-select"
-          value={selectedPerson}
-          onChange={(e) => setSelectedPerson(e.target.value)}
-          className="w-full appearance-none rounded-xl border border-border bg-cream bg-[length:1rem] bg-[right_0.75rem_center] bg-no-repeat px-3 py-2.5 pr-9 text-ink outline-none focus:border-sage"
-          style={{
-            backgroundImage: `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke='%236b6560'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M19 9l-7 7-7-7'/%3E%3C/svg%3E")`,
-          }}
-        >
-          {PEOPLE.map((name) => (
-            <option key={name} value={name}>
-              {name}
-            </option>
-          ))}
-        </select>
-
-        <p className="mb-2 mt-5 text-xs font-medium text-muted">Role capabilities</p>
-        <div className="overflow-hidden rounded-xl border border-border bg-cream/50">
-          <div className="flex items-center gap-2 border-b border-border bg-warm/80 px-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-xs font-medium text-ink">
-              {selectedPerson}
-            </span>
-            {ROLES.map((role) => (
-              <label
-                key={role}
-                className="flex shrink-0 flex-col items-center gap-0.5"
-                title={ROLE_LABELS[role]}
-              >
-                <span className="text-[9px] font-medium text-muted">
-                  {ROLE_LABELS[role]}
-                </span>
-                <input
-                  type="checkbox"
-                  checked={roles[role] ?? false}
-                  onChange={(e) =>
-                    setPersonRole(selectedPerson, role, e.target.checked)
-                  }
-                  className="size-4 rounded accent-sage"
-                  aria-label={`${selectedPerson} — ${ROLE_LABELS[role]}`}
-                />
-              </label>
-            ))}
-          </div>
-        </div>
-
-        <p className="mt-4 text-xs text-muted">
-          Sundays default to <strong>unavailable</strong> — tap to mark{' '}
-          <strong>available</strong> for <strong>{selectedPerson}</strong>.
+    <div className="relative h-dvh overflow-hidden">
+      <div className="scrollbar-thin safe-area-px header-tab-offset fab-gutter nav-bottom-offset h-full overflow-y-auto overscroll-contain">
+        <p className="pb-3 pt-2 text-xs text-muted">
+          Mark <strong>{selectedPerson}</strong> as available for{' '}
+          <strong>{fullCalendar ? 'any day' : 'Sundays'}</strong> on the{' '}
+          <strong>{ROLE_LABELS[activeRole]}</strong> calendar. Use the person icon
+          to change who you are or edit role capabilities.
         </p>
-      </div>
 
-      <div className="mt-2 px-4 pr-14">
         {months.map((month) => (
           <MonthCalendar
-            key={month.toISOString()}
+            key={`${month.toISOString()}-${activeRole}`}
             month={month}
+            role={activeRole}
             mode="availability"
             availability={personAvailability}
             onToggleAvailability={toggleDay}
+            sectionId={`${monthId(month)}-${activeRole}`}
           />
         ))}
       </div>
 
-      <MiniCalendar onNavigateToMonth={navigateToMonth} />
+      <FloatingSideTools
+        onNavigateToMonth={navigateToMonth}
+        selectedPerson={selectedPerson}
+        onPersonChange={onPersonChange}
+        personRoles={personRoles}
+        onSetPersonRole={setPersonRole}
+        mobileSheetAboveNav
+      />
     </div>
   )
 }

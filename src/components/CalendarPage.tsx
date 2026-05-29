@@ -1,23 +1,34 @@
-import { useState } from 'react'
-import type { Assignments, Role } from '../types'
+import type { Assignments, PersonRoles, Role } from '../types'
 import { CalendarScrollView } from './CalendarScrollView'
 import { FloatingExportIcs } from './FloatingExportIcs'
-import { TopTabBar } from './TopTabBar'
 
 interface CalendarPageProps {
   assignments: Assignments
+  activeRole: Role
+  selectedPerson: string
+  onPersonChange: (person: string) => void
+  personRoles: Record<string, PersonRoles>
+  onSetPersonRole: (person: string, role: Role, enabled: boolean) => void
 }
 
-export function CalendarPage({ assignments }: CalendarPageProps) {
-  const [activeRole, setActiveRole] = useState<Role>('Preaching')
-
+export function CalendarPage({
+  assignments,
+  activeRole,
+  selectedPerson,
+  onPersonChange,
+  personRoles,
+  onSetPersonRole,
+}: CalendarPageProps) {
   return (
-    <div className="relative h-dvh overflow-hidden pb-24">
-      <TopTabBar activeRole={activeRole} onRoleChange={setActiveRole} />
+    <div className="relative h-dvh overflow-hidden">
       <CalendarScrollView
         role={activeRole}
         assignments={assignments}
         mode="view"
+        selectedPerson={selectedPerson}
+        onPersonChange={onPersonChange}
+        personRoles={personRoles}
+        onSetPersonRole={onSetPersonRole}
       />
       <FloatingExportIcs role={activeRole} assignments={assignments} />
     </div>
