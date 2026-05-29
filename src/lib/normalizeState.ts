@@ -17,12 +17,6 @@ function mergeAssignments(parsed: Partial<Assignments> | undefined): Assignments
   return assignments
 }
 
-export function isEmptyCloudData(data: unknown): boolean {
-  if (!data || typeof data !== 'object') return true
-  const d = data as Partial<AppState>
-  return !d.personRoles || Object.keys(d.personRoles).length === 0
-}
-
 export function normalizeAppState(raw: unknown): AppState {
   const parsed = (raw ?? {}) as Partial<AppState>
   const hasRoles =

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { isCloudConfigured, signIn } from '../lib/api'
+
+const PASSWORD = 'foulds'
 
 interface LandingProps {
   onAuthenticated: () => void
@@ -8,35 +9,14 @@ interface LandingProps {
 export function Landing({ onAuthenticated }: LandingProps) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
-  const [submitting, setSubmitting] = useState(false)
-  const cloud = isCloudConfigured()
 
-  async function handleSubmit(e: FormEvent) {
+  function handleSubmit(e: FormEvent) {
     e.preventDefault()
-    setSubmitting(true)
-    setError('')
-
-    try {
-      if (cloud) {
-        await signIn(password)
-      } else if (import.meta.env.DEV && password === 'foulds') {
-        sessionStorage.setItem('tcc-dev-auth', '1')
-      } else if (!cloud) {
-        setError(
-          'Cloud storage is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.'
-        )
-        setSubmitting(false)
-        return
-      } else {
-        setError('Incorrect password. Please try again.')
-        setSubmitting(false)
-        return
-      }
+    if (password === PASSWORD) {
+      sessionStorage.setItem('tcc-auth', '1')
       onAuthenticated()
-    } catch {
+    } else {
       setError('Incorrect password. Please try again.')
-    } finally {
-      setSubmitting(false)
     }
   }
 
@@ -68,7 +48,6 @@ export function Landing({ onAuthenticated }: LandingProps) {
             placeholder="Enter password"
             className="w-full rounded-xl border border-border bg-cream px-4 py-3 text-center text-ink outline-none transition focus:border-sage focus:ring-2 focus:ring-sage/20"
             autoComplete="current-password"
-            disabled={submitting}
           />
           {error && (
             <p className="mt-3 text-sm text-terracotta" role="alert">
@@ -77,18 +56,11 @@ export function Landing({ onAuthenticated }: LandingProps) {
           )}
           <button
             type="submit"
-            disabled={submitting}
-            className="mt-6 w-full rounded-xl bg-sage py-3 font-medium text-white transition hover:bg-sage-dark active:scale-[0.98] disabled:opacity-60"
+            className="mt-6 w-full rounded-xl bg-sage py-3 font-medium text-white transition hover:bg-sage-dark active:scale-[0.98]"
           >
-            {submitting ? 'Signing in…' : 'Sign in'}
+            Sign in
           </button>
         </form>
-
-        {cloud && (
-          <p className="mt-4 text-[11px] text-muted">
-            Shared schedule — changes sync for everyone.
-          </p>
-        )}
       </div>
     </div>
   )
