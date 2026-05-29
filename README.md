@@ -27,7 +27,9 @@ Open http://localhost:5173/
 npm run build
 ```
 
-Upload the `dist/` folder to Vercel, Netlify, Cloudflare Pages, or GitHub Pages.
+Upload the `dist/` folder to Vercel, Netlify, or Cloudflare Pages.
+
+**GitHub Pages:** https://saminkim.github.io/tcc/ — pushes to `main` deploy automatically (see `.github/workflows/deploy.yml`). In repo **Settings → Pages**, set source to **GitHub Actions**.
 
 | Setting | Value |
 |---------|--------|
