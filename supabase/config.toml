@@ -1,0 +1,17 @@
+[project]
+id = "tcc-sunday-schedule"
+
+[api]
+enabled = true
+
+[db]
+major_version = 15
+
+[functions.auth]
+verify_jwt = false
+
+[functions.state]
+verify_jwt = false
+
+[functions.audit]
+verify_jwt = false
